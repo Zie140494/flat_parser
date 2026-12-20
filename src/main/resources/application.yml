@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: flat-parser
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/flat_parser}
+      # Обязательно для автоматического создания @CompoundIndex в Spring Data MongoDB 3.x
+      auto-index-creation: true
+
+app:
+  parser:
+    enabled: ${PARSER_ENABLED:true}
+    run-on-startup: ${PARSER_RUN_ON_STARTUP:true}
+    # По умолчанию каждые 30 минут
+    cron: ${PARSER_CRON:0 */30 * * * *}
+    city: ${PARSER_CITY:Москва}
+    street: ${PARSER_STREET:Арбат}
+    # Максимальная сумма для покупки квартиры (в рублях)
+    max-budget: ${PARSER_MAX_BUDGET:15000000}
+    sources:
+      avito:
+        enabled: ${AVITO_ENABLED:true}
+        base-url: https://www.avito.ru
+        city-slug: ${AVITO_CITY_SLUG:moskva}
+        # Если указан прямой URL поиска из браузера, он имеет приоритет над city-slug/street
+        search-url: ${AVITO_SEARCH_URL:}
+      cian:
+        enabled: ${CIAN_ENABLED:true}
+        base-url: https://www.cian.ru
+        # ID региона ЦИАН (1 = Москва, 2 = Санкт-Петербург и т.д.)
+        region-id: ${CIAN_REGION_ID:1}
+        search-url: ${CIAN_SEARCH_URL:}
+      domclick:
+        enabled: ${DOMCLICK_ENABLED:true}
+        base-url: https://domclick.ru
+        city-slug: ${DOMCLICK_CITY_SLUG:msk}
+        search-url: ${DOMCLICK_SEARCH_URL:}
+    playwright:
+      headless: ${PLAYWRIGHT_HEADLESS:true}
+      timeout-ms: ${PLAYWRIGHT_TIMEOUT_MS:45000}
+      navigation-wait-ms: ${PLAYWRIGHT_NAVIGATION_WAIT_MS:3500}
+      delay-between-sites-ms: ${PLAYWRIGHT_DELAY_BETWEEN_SITES_MS:2500}
+      max-retries: ${PLAYWRIGHT_MAX_RETRIES:2}
+      retry-delay-ms: ${PLAYWRIGHT_RETRY_DELAY_MS:3000}
+      user-agent: ${PLAYWRIGHT_USER_AGENT:Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36}
+      locale: ru-RU
+      timezone-id: Europe/Moscow
+      proxy-server: ${PLAYWRIGHT_PROXY_SERVER:}
+      proxy-username: ${PLAYWRIGHT_PROXY_USERNAME:}
+      proxy-password: ${PLAYWRIGHT_PROXY_PASSWORD:}
+
+logging:
+  level:
+    com.flatparser: INFO
+    org.springframework.data.mongodb: WARN

@@ -1,0 +1,44 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: flat-parser-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flat-parser-app
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/flat_parser
+      PARSER_CITY: ${PARSER_CITY:-Москва}
+      PARSER_STREET: ${PARSER_STREET:-Арбат}
+      PARSER_MAX_BUDGET: ${PARSER_MAX_BUDGET:-15000000}
+      PARSER_CRON: ${PARSER_CRON:-0 */30 * * * *}
+      PARSER_RUN_ON_STARTUP: ${PARSER_RUN_ON_STARTUP:-true}
+      AVITO_CITY_SLUG: ${AVITO_CITY_SLUG:-moskva}
+      AVITO_SEARCH_URL: ${AVITO_SEARCH_URL:-}
+      CIAN_REGION_ID: ${CIAN_REGION_ID:-1}
+      CIAN_SEARCH_URL: ${CIAN_SEARCH_URL:-}
+      DOMCLICK_CITY_SLUG: ${DOMCLICK_CITY_SLUG:-msk}
+      DOMCLICK_SEARCH_URL: ${DOMCLICK_SEARCH_URL:-}
+      PLAYWRIGHT_PROXY_SERVER: ${PLAYWRIGHT_PROXY_SERVER:-}
+      PLAYWRIGHT_PROXY_USERNAME: ${PLAYWRIGHT_PROXY_USERNAME:-}
+      PLAYWRIGHT_PROXY_PASSWORD: ${PLAYWRIGHT_PROXY_PASSWORD:-}
+    shm_size: "1gb"
+
+volumes:
+  mongodb_data:
